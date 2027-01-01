@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>跛腳羊繞籠練習</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9514324822906352" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10121a; --panel:#1b1f2e; --line:#2c3148;
+    --ink:#ece7da; --muted:#a7a294; --gold:#d8b36a; --gold2:#f0d193;
+    --mint:#5fd6b5; --red2:#ff7a72;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 50% -120px, #232842 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans TC", system-ui, sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 56px}
+  header{padding:6px 2px 14px}
+  h1{
+    font-family:"Noto Serif TC", serif; font-weight:900;
+    font-size:clamp(26px,5.4vw,38px); margin:0; letter-spacing:.04em;
+  }
+  h1 .accent{color:var(--gold2)}
+  .sub{color:var(--muted); margin:6px 0 0; font-size:15px}
+  .sub b{color:var(--ink)}
+
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:12px;color:var(--muted);letter-spacing:.12em}
+  .stat .v{font-size:clamp(18px,4.6vw,26px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:500}
+  .stat.time .v{color:var(--gold2)}
+
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .barbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px}
+  .barbox .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .barbox .lab b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .track{height:8px;border-radius:99px;background:#0c0e16;overflow:hidden}
+  .fill{height:100%;border-radius:99px;transition:width .08s linear}
+  #cageFill{background:linear-gradient(90deg,#b98f3e,var(--gold2))}
+  #cdFill{background:linear-gradient(90deg,#2e9c7d,var(--mint))}
+  .ready{color:var(--mint)!important}
+
+  .stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0c0e16;box-shadow:0 18px 44px rgba(0,0,0,.45);touch-action:none;overscroll-behavior:none;scroll-margin-top:8px}
+  canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  @media(min-width:720px){canvas{aspect-ratio:4/3.4}}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;background:rgba(9,10,17,.72);backdrop-filter:blur(3px);
+  }
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:"Noto Serif TC",serif;font-size:clamp(22px,5vw,30px);margin:0 0 8px}
+  .overlay p{color:#cfc9b8;margin:0 0 6px;max-width:460px;font-size:15px}
+  .overlay .big{font-size:clamp(40px,10vw,58px);font-weight:900;color:var(--gold2);line-height:1.1;font-variant-numeric:tabular-nums}
+  .overlay .rating{color:var(--mint);font-weight:700;margin-bottom:4px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;font-weight:900;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a05;
+    padding:14px 34px;border-radius:99px;font-size:17px;margin-top:14px;min-height:52px;
+    box-shadow:0 8px 22px rgba(216,179,106,.28);
+  }
+  .btn:active{transform:translateY(1px)}
+
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:3px}
+  .seg button{
+    appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;
+    font-weight:700;font-size:14px;padding:9px 14px;border-radius:99px;cursor:pointer;min-height:40px;
+  }
+  .seg button.on{background:#2c3350;color:var(--ink)}
+  .seg-lab{font-size:13px;color:var(--muted);margin-right:-2px}
+  .spacer{flex:1}
+  #dismantleBtn{
+    appearance:none;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;
+    background:#2a2138;color:#d9c8ff;border:1px solid #4a3a6b;border-radius:99px;
+    padding:12px 20px;min-height:48px;user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  #dismantleBtn:active,#dismantleBtn.holding{background:#3d2f57}
+  #dismantleBtn:disabled{opacity:.38;cursor:default}
+  .hint{color:var(--muted);font-size:13.5px;margin:10px 2px 0}
+  .hint b{color:var(--ink)}
+  kbd{background:#232842;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:inherit;font-size:12.5px}
+
+  section{margin-top:30px}
+  h2.sec{font-family:"Noto Serif TC",serif;font-size:21px;margin:0 0 12px;letter-spacing:.03em}
+  .tips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:620px){
+    .tips{grid-template-columns:1fr}
+    .wrap{padding:10px 12px 44px}
+    header{padding:2px 2px 8px}
+    h1{font-size:24px}
+    .sub{font-size:13.5px;margin-top:4px}
+    .hud{gap:6px;margin:8px 0 6px}
+    .stat{padding:6px 4px;border-radius:10px}
+    .stat .v{font-size:18px}
+    .bars{gap:6px;margin-bottom:8px}
+    .barbox{padding:6px 10px 8px;border-radius:10px}
+    canvas{max-height:calc(100vh - 218px);max-height:calc(100dvh - 218px);min-height:260px}
+  }
+  .tip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .tip h3{margin:0 0 5px;font-size:16px;color:var(--gold2)}
+  .tip p{margin:0;color:#cfc9b8;font-size:14.5px}
+  .tip p b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  th{color:var(--muted);font-weight:500;width:44%}
+  td{font-weight:700;font-variant-numeric:tabular-nums}
+  .src{color:var(--muted);font-size:13px;margin-top:10px}
+  .src a{color:var(--gold2);text-decoration:none;border-bottom:1px dotted var(--gold);padding:6px 0;display:inline-block}
+  footer{margin-top:36px;color:var(--muted);font-size:13px;text-align:center}
+  @media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>跛腳羊<span class="accent">繞籠</span>練習</h1>
+    <p class="sub">你被關進迷失之籠了。<b>碰到籠邊會傳送到中心對稱的另一側</b>，跛腳羊會穿籠貼臉、出刀有抬手前搖——看準時機傳送躲刀，看你能撐多久不被打中。也可以切<b>雙籠模式</b>，練他 3 秒內補第二個籠封走位的打法。</p>
+  </header>
+
+  <div class="hud">
+    <div class="stat time"><div class="k">撐住時間</div><div class="v" id="hudTime">0.0<small> 秒</small></div></div>
+    <div class="stat"><div class="k" id="hudCagesLab">撐過籠子</div><div class="v" id="hudCages">0<small> 籠</small></div></div>
+    <div class="stat"><div class="k">躲掉的刀</div><div class="v" id="hudDodges">0<small> 刀</small></div></div>
+    <div class="stat"><div class="k">最佳紀錄</div><div class="v" id="hudBest">—</div></div>
+  </div>
+
+  <div class="bars">
+    <div class="barbox">
+      <div class="lab"><span id="cageBarLab">籠子剩餘</span><b id="cageLab">11.0 秒</b></div>
+      <div class="track"><div class="fill" id="cageFill" style="width:100%"></div></div>
+    </div>
+    <div class="barbox">
+      <div class="lab"><span id="cdBarLab">傳送冷卻（2 秒）</span><b id="cdLab" class="ready">可傳送</b></div>
+      <div class="track"><div class="fill" id="cdFill" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" aria-label="繞籠練習場：拖曳或用方向鍵控制求生者移動"></canvas>
+    <div class="overlay" id="startOverlay">
+      <h2>進籠練習</h2>
+      <p>按住畫面<b>輕輕拖曳</b>就能移動——拖一小段就是全速，搖桿會固定在你按下的位置，不會跟著手指跑。也可以用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向鍵。</p>
+      <p id="modeHint">貼到金色籠邊 → 傳送到對側；冷卻中籠邊是牆。跛腳羊抬手時傳送，就能躲掉那一刀。</p>
+      <button class="btn" id="startBtn">開始練習</button>
+    </div>
+    <div class="overlay" id="endOverlay" hidden>
+      <h2>被打中了</h2>
+      <div class="big" id="endTime">0.0 秒</div>
+      <div class="rating" id="endRating"></div>
+      <p id="endDetail"></p>
+      <button class="btn" id="retryBtn">再來一次</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span class="seg-lab">模式</span>
+    <div class="seg" id="modeSeg" role="group" aria-label="模式">
+      <button data-mode="single" class="on">單籠</button>
+      <button data-mode="double">雙籠</button>
+    </div>
+    <span class="seg-lab">難度</span>
+    <div class="seg" id="diffSeg" role="group" aria-label="難度">
+      <button data-diff="easy">簡單</button>
+      <button data-diff="normal" class="on">普通</button>
+      <button data-diff="hard">困難</button>
+    </div>
+    <span class="seg-lab">籠子半徑</span>
+    <div class="seg" id="sizeSeg" role="group" aria-label="籠子半徑">
+      <button data-size="9">9 米</button>
+      <button data-size="12" class="on">12 米</button>
+      <button data-size="15">15 米</button>
+    </div>
+    <div class="spacer"></div>
+    <button id="dismantleBtn" disabled>按住拆籠（貼邊時）</button>
+  </div>
+  <p class="hint">操作：按住畫面<b>輕輕拖曳</b>移動（拖一小段就是全速，搖桿固定在按下的位置、不跟著手指跑），或 <kbd>WASD</kbd> / 方向鍵；貼近籠邊時<b>按住拆籠鈕</b>（或按住 <kbd>空白鍵</kbd>）2 秒可提前拆掉那個籠子，移動會取消。籠子時間到或被拆掉後，跛腳羊會立刻再圍新籠，連續練習不中斷。雙籠模式下第二個籠會在 3 秒內落下（有落點預告），兩個籠的傳送冷卻分開算。</p>
+
+  <section>
+    <h2 class="sec">繞籠要領</h2>
+    <div class="tips">
+      <div class="tip">
+        <h3>看抬手，再傳送</h3>
+        <p>出刀期間<b>不能傳送</b>，所以跛腳羊必須先傳送到你臉上再抬手，普攻前搖約 <b>0.38 秒</b>。注意他抬手時<b>不會停下來</b>，會繼續往前壓、慢慢修正方向，單純直線跑拉不開距離。看到紅色扇形和「抬手！」再貼邊傳送回對側，就能躲掉這一刀，還能趁他空刀後搖拉開距離。</p>
+      </div>
+      <div class="tip">
+        <h3>八字繞籠，拖過冷卻</h3>
+        <p>你的傳送冷卻 <b>2 秒</b>，他只有 <b>0.8 秒</b>，純靠反應傳送遲早會被冷卻卡住。傳送落地後不要直線跑，走<b>八字 / 斜線</b>切換方向，用空刀後搖換到的距離差拖過那 2 秒。</p>
+      </div>
+      <div class="tip">
+        <h3>別在冷卻時貼邊</h3>
+        <p>冷卻中籠邊就是牆，貼邊等於把自己逼進死角。冷卻沒好時往<b>籠子中心</b>走，他從哪一側傳送過來都沒辦法立刻貼臉，你也有空間反應。</p>
+      </div>
+      <div class="tip">
+        <h3>雙籠：別被第二籠封死</h3>
+        <p>雙籠打法是放第一個籠後 <b>3 秒內補第二個籠</b>（怨力消耗由 40 降為 14），縮短距離、限制你的走位再貼臉出刀。應對關鍵：傳送冷卻是<b>每個籠子分開算</b>的，穿完金籠還能馬上穿紫籠，連續兩次傳送拉開距離；第二籠落下前先看預告圈，別站在會被兩個籠夾住的位置。</p>
+      </div>
+      <div class="tip">
+        <h3>預判他的貼臉點</h3>
+        <p>他放籠貼臉的距離約是籠子直徑：<b>18 / 24 / 30 米</b>（對應半徑 9 / 12 / 15）。練習時注意他往籠邊跑的動作——他跑向哪一側，就會從<b>中心對稱的另一側</b>出現，提前離開那個落點。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">練習場採用的數值</h2>
+    <table>
+      <tr><th>籠子半徑（籠域調控三檔）</th><td>9 / 12 / 15 米</td></tr>
+      <tr><th>籠子持續時間</th><td>約 11 秒</td></tr>
+      <tr><th>雙籠補籠窗口</th><td>放籠後 3 秒內再放，怨力 40 → 14 點</td></tr>
+      <tr><th>傳送冷卻：求生者 / 跛腳羊</th><td>2 秒 / 0.8 秒（每個籠子分開計算）</td></tr>
+      <tr><th>普攻距離</th><td>約 3.12 米</td></tr>
+      <tr><th>普攻前搖（抬手）</th><td>約 0.38 秒，期間持續前進、不會停下</td></tr>
+      <tr><th>求生者拆籠時間</th><td>約 2 秒</td></tr>
+      <tr><th>移速（練習用近似比例）</th><td>求生者約 4.1 米/秒、跛腳羊約 4.6 米/秒</td></tr>
+    </table>
+    <p class="src">技能數值整理自玩家 Wiki，版本調整後可能變動，實際以遊戲內為準：<a href="https://zh.moegirl.org.cn/zh-tw/%E8%B7%9B%E8%84%9A%E7%BE%8A" target="_blank" rel="noopener">萌娘百科「跛腳羊」</a>、<a href="https://wiki.biligame.com/dwrg/跛脚羊" target="_blank" rel="noopener">第五人格 BWIKI「跛脚羊」</a>。本練習場為俯視簡化模擬，未包含板窗交互、躍籠與地形。</p>
+  </section>
+
+  <footer>非官方粉絲練習工具，與網易遊戲無關。</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  var SURV_SPEED = 4.13;
+  var HUNTER_SPEED = 4.64;
+  var SURV_CD = 2.0;
+  var HUNTER_CD = 0.8;
+  var CAGE_LIFE = 11;
+  var ATTACK_RANGE = 3.12;
+  var ATTACK_TRIGGER = 2.55;
+  var WINDUP = 0.38;
+  var WHIFF_RECOVER = 1.05;
+  var DISMANTLE_TIME = 2.0;
+  var SURV_R = 0.42, HUNTER_R = 0.52;
+  var JOY_DEAD = 4;    // px: below this, ignore finger jitter
+  var JOY_FULL = 34;   // px: drag this far for full speed (light drag)
+  var JOY_MAX = 44;    // px: knob travel limit; the base stays where the finger landed
+  var SECOND_CAGE_AT = 2.4;  // double cage: second cage drops within the 3s discount window
+  var CAGE_OFFSET = 0.65;    // second cage center offset, as a fraction of cage radius
+
+  var DIFF = {
+    easy:   {speed:0.90, teleportSmart:0.25, react:0.30, label:'簡單'},
+    normal: {speed:1.00, teleportSmart:0.75, react:0.15, label:'普通'},
+    hard:   {speed:1.06, teleportSmart:1.00, react:0.05, label:'困難'}
+  };
+
+  var state = 'idle';
+  var diffKey = 'normal';
+  var modeKey = 'single';   // selected in the UI
+  var roundMode = 'single'; // mode of the current round
+  var cageR = 12;
+  var best = null;
+
+  var surv, hunter, cages, round, cam, stats, effects, keys, joy, dismantle;
+  var lastTs = 0;
+
+  function applyModeLabels(){
+    var dbl = roundMode==='double';
+    document.getElementById('cageBarLab').textContent = dbl?'雙籠剩餘':'籠子剩餘';
+    document.getElementById('cdBarLab').textContent = dbl?'傳送冷卻（每籠分開）':'傳送冷卻（2 秒）';
+    document.getElementById('hudCagesLab').textContent = dbl?'撐過輪數':'撐過籠子';
+    document.getElementById('modeHint').innerHTML = dbl
+      ? '雙籠模式：第一個籠落下後 <b>3 秒內</b>會補第二個紫籠封走位（有落點預告）。貼任一籠邊傳送到該籠對側，<b>兩個籠冷卻分開算</b>，可以連續穿兩籠拉開距離。'
+      : '貼到金色籠邊 → 傳送到對側；冷卻中籠邊是牆。跛腳羊抬手時傳送，就能躲掉那一刀。';
+  }
+
+  function reset(){
+    roundMode = modeKey;
+    round = {reform:0, time:0};
+    cages = [
+      {id:0, x:0, y:0, tx:0, ty:0, r:cageR, life:CAGE_LIFE, active:true, pending:false, spawnAt:0},
+      {id:1, x:0, y:0, tx:0, ty:0, r:cageR, life:CAGE_LIFE, active:false,
+       pending:roundMode==='double', spawnAt:SECOND_CAGE_AT}
+    ];
+    surv = {x:-cageR*0.45, y:cageR*0.30, vx:0, vy:0, cds:[0,0], face:-0.6, flash:0};
+    hunter = {x:cageR*0.55, y:-cageR*0.35, vx:0, vy:0, cds:[0,0], face:2.6,
+              mode:'chase', timer:0, think:0, target:null, atkCd:0.6, flash:0};
+    cam = {x:0, y:0, vr:cageR+3.2};
+    stats = {time:0, cages:0, dodges:0, teleports:0};
+    effects = [];
+    dismantle = {holding:false, progress:0};
+    keys = {};
+    joy = {active:false, id:null, ox:0, oy:0, dx:0, dy:0};
+    applyModeLabels();
+    updateHud();
+  }
+
+  function inputVector(){
+    var x=0,y=0;
+    if(keys['a']||keys['arrowleft'])x-=1;
+    if(keys['d']||keys['arrowright'])x+=1;
+    if(keys['w']||keys['arrowup'])y-=1;
+    if(keys['s']||keys['arrowdown'])y+=1;
+    if(x||y){var m=Math.hypot(x,y);return{x:x/m,y:y/m,mag:1};}
+    if(joy.active){
+      var d=Math.hypot(joy.dx,joy.dy);
+      if(d>JOY_DEAD){
+        var t=Math.min(1,(d-JOY_DEAD)/(JOY_FULL-JOY_DEAD));
+        return{x:joy.dx/d,y:joy.dy/d,mag:Math.pow(t,0.55)};
+      }
+    }
+    return{x:0,y:0,mag:0};
+  }
+
+  canvas.addEventListener('pointerdown',function(e){
+    if(state!=='playing'||joy.active)return;
+    try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+    var r=canvas.getBoundingClientRect();
+    joy.active=true;joy.id=e.pointerId;
+    joy.ox=e.clientX-r.left;joy.oy=e.clientY-r.top;joy.dx=0;joy.dy=0;
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove',function(e){
+    if(!joy.active||e.pointerId!==joy.id)return;
+    var r=canvas.getBoundingClientRect();
+    var px=e.clientX-r.left,py=e.clientY-r.top;
+    // Fixed base: the joystick stays where the finger first landed
+    // and never chases the hand. Only the knob moves, clamped to
+    // JOY_MAX in draw(); direction/speed cap out in inputVector().
+    joy.dx=px-joy.ox;
+    joy.dy=py-joy.oy;
+    e.preventDefault();
+  });
+  canvas.addEventListener('touchstart',function(e){if(state==='playing')e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchmove',function(e){if(state==='playing')e.preventDefault();},{passive:false});
+  function joyEnd(e){if(e.pointerId===joy.id){joy.active=false;joy.dx=joy.dy=0;}}
+  canvas.addEventListener('pointerup',joyEnd);
+  canvas.addEventListener('pointercancel',joyEnd);
+
+  window.addEventListener('keydown',function(e){
+    var k=e.key.toLowerCase();
+    if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
+    keys[k]=true;
+    if(k===' ')dismantle.holding=true;
+  });
+  window.addEventListener('keyup',function(e){
+    var k=e.key.toLowerCase();
+    keys[k]=false;
+    if(k===' ')dismantle.holding=false;
+  });
+
+  var dismantleBtn=document.getElementById('dismantleBtn');
+  function holdOn(e){e.preventDefault();dismantle.holding=true;dismantleBtn.classList.add('holding');}
+  function holdOff(){dismantle.holding=false;dismantleBtn.classList.remove('holding');}
+  dismantleBtn.addEventListener('pointerdown',holdOn);
+  dismantleBtn.addEventListener('pointerup',holdOff);
+  dismantleBtn.addEventListener('pointerleave',holdOff);
+  dismantleBtn.addEventListener('pointercancel',holdOff);
+
+  function segWire(id,fn){
+    var seg=document.getElementById(id);
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');fn(b);
+    });
+  }
+  segWire('modeSeg',function(b){
+    modeKey=b.dataset.mode;
+    if(state!=='playing'){reset();draw(0);}
+    // mid-game switch applies from the next round
+  });
+  segWire('diffSeg',function(b){diffKey=b.dataset.diff;});
+  segWire('sizeSeg',function(b){cageR=parseFloat(b.dataset.size);if(state!=='playing'){reset();draw(0);}});
+
+  function angDiff(a,b){
+    var d=a-b;
+    while(d>Math.PI)d-=Math.PI*2;
+    while(d<-Math.PI)d+=Math.PI*2;
+    return d;
+  }
+  function activeCages(){return cages.filter(function(c){return c.active;});}
+  function distTo(e,c){return Math.hypot(e.x-c.x,e.y-c.y);}
+  function insideAnyPoint(x,y,rad){
+    return activeCages().some(function(c){return Math.hypot(x-c.x,y-c.y)<=c.r-rad;});
+  }
+  function nearestEdge(e,rad){
+    var best=null;
+    activeCages().forEach(function(c){
+      var d=distTo(e,c), gap=(c.r-rad)-d;
+      if(!best||Math.abs(gap)<Math.abs(best.gap))best={cage:c,dist:d,gap:gap};
+    });
+    return best;
+  }
+  function displayCd(e,rad){
+    var n=nearestEdge(e,rad);
+    return n?e.cds[n.cage.id]:0;
+  }
+  function predictedSecondCenter(){
+    var c0=cages[0];
+    var dx=surv.x-c0.x, dy=surv.y-c0.y, d=Math.hypot(dx,dy);
+    if(d<1.2){dx=surv.x-hunter.x;dy=surv.y-hunter.y;d=Math.hypot(dx,dy)||1;}
+    return {x:c0.x+dx/d*cageR*CAGE_OFFSET, y:c0.y+dy/d*cageR*CAGE_OFFSET};
+  }
+  function spawnSecondCage(){
+    var p=predictedSecondCenter(), c=cages[1];
+    c.x=p.x;c.y=p.y;c.r=cageR;c.life=CAGE_LIFE;c.active=true;c.pending=false;
+    hunter.target=null;
+    effects.push({type:'portal',x:c.x,y:c.y,t:0,life:0.6,color:'#c4b5ff'});
+    effects.push({type:'banner',t:0,life:1.4,text:'雙籠！第二個籠落下了'});
+  }
+  function clampIntoUnion(){
+    [surv,hunter].forEach(function(e){
+      var rad=(e===surv)?SURV_R:HUNTER_R;
+      if(insideAnyPoint(e.x,e.y,rad))return;
+      var best=null;
+      activeCages().forEach(function(c){
+        var d=distTo(e,c);
+        if(!best||d<best.d)best={cage:c,d:d};
+      });
+      if(!best)return;
+      var c=best.cage, d=best.d||1;
+      e.x=c.x+(e.x-c.x)/d*(c.r-rad-0.35);
+      e.y=c.y+(e.y-c.y)/d*(c.r-rad-0.35);
+      effects.push({type:'portal',x:e.x,y:e.y,t:0,life:0.45,color:e===surv?'#5fd6b5':'#ff7a72'});
+    });
+  }
+  function removeCage(c,reason){
+    c.active=false;
+    var remaining=activeCages();
+    if(remaining.length){
+      clampIntoUnion();
+      effects.push({type:'banner',t:0,life:1.3,
+        text:reason==='expire'?'一個籠消失了，還剩一個':'拆掉一個籠，還剩一個'});
+    }else if(cages[1].pending){
+      effects.push({type:'banner',t:0,life:1.3,text:'籠子沒了，但第二籠要來了'});
+    }else{
+      roundSurvived(reason==='expire'?'撐到籠子消失！':'拆籠成功！');
+    }
+  }
+  function roundSurvived(msg){
+    stats.cages++;
+    roundMode=modeKey;
+    round.reform=0.9;
+    round.time=0;
+    cages[0].active=true;cages[0].pending=false;cages[0].life=CAGE_LIFE;cages[0].r=cageR;
+    cages[0].tx=(surv.x+hunter.x)/2;
+    cages[0].ty=(surv.y+hunter.y)/2;
+    cages[1].active=false;
+    cages[1].pending=(roundMode==='double');
+    cages[1].spawnAt=SECOND_CAGE_AT;
+    cages[1].life=CAGE_LIFE;cages[1].r=cageR;
+    surv.cds=[0,0];
+    hunter.cds=[Math.max(hunter.cds[0],0.4),0.4];
+    applyModeLabels();
+    effects.push({type:'banner',t:0,life:1.3,
+      text:msg+(roundMode==='double'?' 新雙籠圍上了':' 新籠圍上了')});
+  }
+
+  function moveEntity(e,dt,cdMax,isSurv,blockTeleport){
+    var prevX=e.x, prevY=e.y;
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    if(round.reform>0)return;
+    var rad=isSurv?SURV_R:HUNTER_R;
+    var act=activeCages();
+    if(!act.length||insideAnyPoint(e.x,e.y,rad))return;
+    // Exiting the union of cages: teleport through the cage whose
+    // edge was crossed (prefer one whose per-cage cooldown is ready,
+    // so chaining through the second cage works in double mode).
+    var cands=act.filter(function(c){
+      return Math.hypot(prevX-c.x,prevY-c.y)<=c.r-rad+0.6;
+    });
+    if(!cands.length)cands=act;
+    cands.sort(function(a,b){
+      var ra=e.cds[a.id]<=0?0:1, rb=e.cds[b.id]<=0?0:1;
+      if(ra!==rb)return ra-rb;
+      return (distTo(e,a)-a.r)-(distTo(e,b)-b.r);
+    });
+    var c=cands[0];
+    var dx=e.x-c.x,dy=e.y-c.y,d=Math.hypot(dx,dy)||1;
+    var nx=dx/d,ny=dy/d,limit=c.r-rad;
+    if(e.cds[c.id]<=0&&!blockTeleport){
+      effects.push({type:'portal',x:c.x+nx*limit,y:c.y+ny*limit,t:0,life:0.45,color:isSurv?'#5fd6b5':'#ff7a72'});
+      e.x=c.x-nx*(limit-0.35);e.y=c.y-ny*(limit-0.35);
+      e.cds[c.id]=cdMax;e.flash=0.25;
+      effects.push({type:'portal',x:e.x,y:e.y,t:0,life:0.45,color:isSurv?'#5fd6b5':'#ff7a72'});
+      if(isSurv)stats.teleports++;
+      if(!isSurv)hunter.target=null;
+    }else{
+      e.x=c.x+nx*limit;e.y=c.y+ny*limit;
+    }
+  }
+
+  function hunterThink(dt){
+    var cfg=DIFF[diffKey];
+    hunter.think-=dt;
+    if(hunter.think>0)return;
+    hunter.think=cfg.react+Math.random()*0.08;
+    var px=surv.x+surv.vx*0.22, py=surv.y+surv.vy*0.22;
+    var direct=Math.hypot(px-hunter.x,py-hunter.y);
+    hunter.target={x:px,y:py,teleport:false};
+    if(round.reform>0||Math.random()>=cfg.teleportSmart)return;
+    var best=null;
+    activeCages().forEach(function(c){
+      if(hunter.cds[c.id]>0)return;
+      if(distTo(hunter,c)>c.r)return; // must be inside this cage to exit through it
+      var dx=px-c.x,dy=py-c.y,d=Math.hypot(dx,dy);
+      if(d<=1.2)return;
+      var lx=c.x+dx/d*(c.r-HUNTER_R-0.35);
+      var ly=c.y+dy/d*(c.r-HUNTER_R-0.35);
+      var ex=c.x-dx/d*(c.r-HUNTER_R+0.6);
+      var ey=c.y-dy/d*(c.r-HUNTER_R+0.6);
+      if(insideAnyPoint(ex,ey,HUNTER_R))return; // exit point still in union: no teleport
+      var route=Math.hypot(ex-hunter.x,ey-hunter.y)+Math.hypot(px-lx,py-ly);
+      if(!best||route<best.route)best={route:route,x:ex,y:ey};
+    });
+    if(best&&best.route<direct-1.2){
+      hunter.target={x:best.x,y:best.y,teleport:true};
+    }
+  }
+
+  function updateHunter(dt){
+    var cfg=DIFF[diffKey];
+    hunter.cds[0]=Math.max(0,hunter.cds[0]-dt);
+    hunter.cds[1]=Math.max(0,hunter.cds[1]-dt);
+    hunter.atkCd=Math.max(0,hunter.atkCd-dt);
+    if(hunter.flash>0)hunter.flash-=dt;
+    var distS=Math.hypot(surv.x-hunter.x,surv.y-hunter.y);
+
+    if(hunter.mode==='windup'){
+      hunter.timer-=dt;
+      var want=Math.atan2(surv.y-hunter.y,surv.x-hunter.x);
+      var diff=angDiff(want,hunter.face);
+      hunter.face+=Math.max(-2.2*dt,Math.min(2.2*dt,diff));
+      // Raising his hand does not stop him: he keeps pressing
+      // forward at chase speed through the whole windup, only
+      // steering slowly. Running straight away won't open the
+      // distance — teleport or juke across his facing instead.
+      var wsp=HUNTER_SPEED*cfg.speed;
+      hunter.vx=Math.cos(hunter.face)*wsp;
+      hunter.vy=Math.sin(hunter.face)*wsp;
+      if(hunter.timer<=0){
+        var ang=Math.abs(angDiff(Math.atan2(surv.y-hunter.y,surv.x-hunter.x),hunter.face));
+        effects.push({type:'slash',x:hunter.x,y:hunter.y,face:hunter.face,t:0,life:0.28});
+        if(distS<=ATTACK_RANGE&&ang<1.25){
+          endGame();
+          return;
+        }
+        if(distS<ATTACK_RANGE+2.2)stats.dodges++;
+        hunter.mode='recover';hunter.timer=WHIFF_RECOVER;
+        hunter.atkCd=0.25;
+      }
+      // No teleporting mid-swing: pressing into the cage edge
+      // during windup/recover just clamps him at the edge.
+      moveEntity(hunter,dt,HUNTER_CD,false,true);
+      return;
+    }
+    if(hunter.mode==='recover'){
+      hunter.timer-=dt;
+      hunter.vx*=0.75;hunter.vy*=0.75;
+      if(hunter.timer<=0)hunter.mode='chase';
+      moveEntity(hunter,dt,HUNTER_CD,false,true);
+      return;
+    }
+
+    hunterThink(dt);
+    if(distS<=ATTACK_TRIGGER&&hunter.atkCd<=0&&round.reform<=0&&activeCages().length){
+      hunter.mode='windup';hunter.timer=WINDUP;
+      hunter.face=Math.atan2(surv.y-hunter.y,surv.x-hunter.x);
+      hunter.vx=Math.cos(hunter.face)*HUNTER_SPEED*cfg.speed;
+      hunter.vy=Math.sin(hunter.face)*HUNTER_SPEED*cfg.speed;
+      effects.push({type:'warn',x:hunter.x,y:hunter.y-HUNTER_R-0.9,t:0,life:WINDUP,text:'抬手！'});
+      return;
+    }
+    var t=hunter.target||{x:surv.x,y:surv.y};
+    var dx=t.x-hunter.x,dy=t.y-hunter.y,d=Math.hypot(dx,dy);
+    var sp=HUNTER_SPEED*cfg.speed;
+    if(d>0.05){
+      var wantA=Math.atan2(dy,dx);
+      hunter.face+=Math.max(-5.5*dt,Math.min(5.5*dt,angDiff(wantA,hunter.face)));
+      hunter.vx=Math.cos(hunter.face)*sp;
+      hunter.vy=Math.sin(hunter.face)*sp;
+    }else{hunter.vx=0;hunter.vy=0;}
+    moveEntity(hunter,dt,HUNTER_CD,false);
+  }
+
+  function updateSurv(dt){
+    surv.cds[0]=Math.max(0,surv.cds[0]-dt);
+    surv.cds[1]=Math.max(0,surv.cds[1]-dt);
+    if(surv.flash>0)surv.flash-=dt;
+    var iv=inputVector();
+    var near=nearestEdge(surv,SURV_R);
+    var nearEdge=!!near&&near.gap<1.5&&near.gap>-0.5;
+    if(dismantle.holding&&nearEdge&&iv.mag===0&&round.reform<=0){
+      dismantle.progress+=dt;
+      surv.vx=0;surv.vy=0;
+      if(dismantle.progress>=DISMANTLE_TIME){
+        dismantle.progress=0;
+        removeCage(near.cage,'dismantle');
+      }
+    }else{
+      if(iv.mag>0)dismantle.progress=0;
+      // Ease velocity toward the input instead of snapping to it:
+      // finger jitter stops shaking the character, direction
+      // changes feel smooth, and stopping has a tiny glide.
+      var blend=1-Math.exp(-20*dt);
+      surv.vx+=(iv.x*SURV_SPEED*iv.mag-surv.vx)*blend;
+      surv.vy+=(iv.y*SURV_SPEED*iv.mag-surv.vy)*blend;
+      if(iv.mag>0)surv.face=Math.atan2(iv.y,iv.x);
+    }
+    moveEntity(surv,dt,SURV_CD,true);
+    dismantleBtn.disabled=!(state==='playing'&&nearEdge&&round.reform<=0);
+  }
+
+  function updateCamera(dt){
+    var pts=activeCages().map(function(c){return{x:c.x,y:c.y,r:c.r};});
+    if(cages[1].pending&&round.reform<=0&&round.time>1.0){
+      var p=predictedSecondCenter();
+      pts.push({x:p.x,y:p.y,r:cageR});
+    }
+    if(!pts.length)pts=[{x:cages[0].x,y:cages[0].y,r:cageR}];
+    var tx=0,ty=0;
+    pts.forEach(function(p){tx+=p.x;ty+=p.y;});
+    tx/=pts.length;ty/=pts.length;
+    var tvr=cageR+3.2;
+    pts.forEach(function(p){
+      tvr=Math.max(tvr,Math.hypot(p.x-tx,p.y-ty)+p.r+2.6);
+    });
+    var k=1-Math.exp(-3*dt);
+    cam.x+=(tx-cam.x)*k;
+    cam.y+=(ty-cam.y)*k;
+    cam.vr+=(tvr-cam.vr)*k;
+  }
+
+  function update(dt){
+    stats.time+=dt;
+    if(round.reform>0){
+      round.reform-=dt;
+      var k=Math.min(1,dt*4.5);
+      cages[0].x+=(cages[0].tx-cages[0].x)*k;
+      cages[0].y+=(cages[0].ty-cages[0].y)*k;
+      if(round.reform<=0){cages[0].x=cages[0].tx;cages[0].y=cages[0].ty;round.time=0;}
+    }else{
+      round.time+=dt;
+      if(cages[1].pending&&round.time>=cages[1].spawnAt)spawnSecondCage();
+      var expired=activeCages().filter(function(c){
+        c.life-=dt;
+        return c.life<=0;
+      });
+      for(var i=0;i<expired.length;i++){
+        if(!expired[i].active)continue;
+        removeCage(expired[i],'expire');
+        if(round.reform>0)break;
+      }
+    }
+    updateSurv(dt);
+    if(state==='playing')updateHunter(dt);
+    updateCamera(dt);
+    effects=effects.filter(function(f){f.t+=dt;return f.t<f.life;});
+    updateHud();
+  }
+
+  var el={};
+  ['hudTime','hudCages','hudDodges','hudBest','cageFill','cdFill','cageLab','cdLab'].forEach(function(id){el[id]=document.getElementById(id);});
+  function updateHud(){
+    el.hudTime.innerHTML=stats.time.toFixed(1)+'<small> 秒</small>';
+    el.hudCages.innerHTML=stats.cages+'<small> '+(roundMode==='double'?'輪':'籠')+'</small>';
+    el.hudDodges.innerHTML=stats.dodges+'<small> 刀</small>';
+    el.hudBest.innerHTML=best===null?'—':best.toFixed(1)+'<small> 秒</small>';
+    var maxLife=0;
+    activeCages().forEach(function(c){maxLife=Math.max(maxLife,c.life);});
+    if(round.reform>0)maxLife=CAGE_LIFE;
+    el.cageFill.style.width=(Math.max(0,Math.min(1,maxLife/CAGE_LIFE))*100)+'%';
+    el.cageLab.textContent=
+      round.reform>0?'重新圍籠中':
+      (cages[1].pending?'第二籠 '+Math.max(0,cages[1].spawnAt-round.time).toFixed(1)+' 秒後落下':
+      Math.max(0,maxLife).toFixed(1)+' 秒');
+    var cd=displayCd(surv,SURV_R);
+    el.cdFill.style.width=((1-Math.max(0,cd)/SURV_CD)*100)+'%';
+    if(cd<=0){el.cdLab.textContent='可傳送';el.cdLab.classList.add('ready');}
+    else{el.cdLab.textContent='冷卻 '+cd.toFixed(1)+' 秒';el.cdLab.classList.remove('ready');}
+  }
+
+  function resize(){
+    var r=canvas.getBoundingClientRect();
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(r.width*dpr);
+    canvas.height=Math.round(r.height*dpr);
+  }
+  window.addEventListener('resize',function(){resize();if(state!=='playing')draw(0);});
+
+  function draw(now){
+    var W=canvas.width,H=canvas.height;
+    if(!W||!H)return;
+    ctx.clearRect(0,0,W,H);
+    var scale=Math.min(W,H)/(cam.vr*2);
+    var cx=W/2,cy=H/2;
+    function X(wx){return cx+(wx-cam.x)*scale;}
+    function Y(wy){return cy+(wy-cam.y)*scale;}
+
+    var g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.72);
+    g.addColorStop(0,'#1a1e2e');g.addColorStop(0.65,'#12141f');g.addColorStop(1,'#0a0b12');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(216,179,106,0.07)';ctx.lineWidth=1;
+    for(var rr=3;rr<cam.vr;rr+=3){
+      ctx.beginPath();ctx.arc(cx,cy,rr*scale,0,Math.PI*2);ctx.stroke();
+    }
+
+    if(state==='playing'&&round.reform<=0){
+      var pv=null;
+      activeCages().forEach(function(c){
+        if(surv.cds[c.id]>0)return;
+        var d=distTo(surv,c), gap=(c.r-SURV_R)-d;
+        if(gap>=2.2||gap<-0.3)return;
+        var safeInsideOther=activeCages().some(function(o){
+          return o!==c&&distTo(surv,o)<o.r-SURV_R-0.8;
+        });
+        if(safeInsideOther)return;
+        if(!pv||gap<pv.gap)pv={cage:c,dist:d,gap:gap};
+      });
+      if(pv){
+        var pc=pv.cage;
+        var nx=(surv.x-pc.x)/(pv.dist||1),ny=(surv.y-pc.y)/(pv.dist||1);
+        var lx=pc.x-nx*(pc.r-SURV_R-0.35),ly=pc.y-ny*(pc.r-SURV_R-0.35);
+        ctx.save();
+        ctx.strokeStyle='rgba(95,214,181,0.55)';ctx.setLineDash([5,6]);ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(X(surv.x),Y(surv.y));ctx.lineTo(X(lx),Y(ly));ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();ctx.arc(X(lx),Y(ly),SURV_R*scale,0,Math.PI*2);
+        ctx.strokeStyle='rgba(95,214,181,0.9)';ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    var reforming=round.reform>0;
+
+    if(cages[1].pending&&!reforming&&round.time>1.0){
+      var gp=predictedSecondCenter();
+      ctx.save();
+      ctx.globalAlpha=0.45+0.3*Math.sin(now*0.012);
+      ctx.strokeStyle='#c4b5ff';ctx.lineWidth=2;ctx.setLineDash([7,7]);
+      ctx.beginPath();ctx.arc(X(gp.x),Y(gp.y),cageR*scale,0,Math.PI*2);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font='700 '+Math.max(12,scale*0.5)+'px "Noto Sans TC",sans-serif';
+      ctx.textAlign='center';ctx.fillStyle='#d9c8ff';
+      ctx.strokeStyle='rgba(0,0,0,0.65)';ctx.lineWidth=3;
+      var glab='第二籠即將落下';
+      ctx.strokeText(glab,X(gp.x),Y(gp.y)-cageR*scale-scale*0.35);
+      ctx.fillText(glab,X(gp.x),Y(gp.y)-cageR*scale-scale*0.35);
+      ctx.restore();
+    }
+
+    activeCages().forEach(function(c){
+      var px=X(c.x),py=Y(c.y);
+      var pal=c.id===0
+        ?{main:'#8a6d33',bright:'rgba(240,209,147,',fill:'rgba(216,179,106,0.10)',tick:'rgba(240,209,147,0.5)'}
+        :{main:'#5b4a8a',bright:'rgba(196,181,255,',fill:'rgba(150,120,255,0.10)',tick:'rgba(196,181,255,0.5)'};
+      ctx.save();
+      if(reforming)ctx.globalAlpha=0.35+0.3*Math.sin(now*0.02);
+      var cg=ctx.createRadialGradient(px,py,c.r*scale*0.55,px,py,c.r*scale);
+      cg.addColorStop(0,'rgba(216,179,106,0)');
+      cg.addColorStop(1,pal.fill);
+      ctx.fillStyle=cg;
+      ctx.beginPath();ctx.arc(px,py,c.r*scale,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(236,231,218,0.18)';ctx.lineWidth=Math.max(1,scale*0.03);
+      ctx.beginPath();
+      ctx.moveTo(px-scale*0.5,py);ctx.lineTo(px+scale*0.5,py);
+      ctx.moveTo(px,py-scale*0.5);ctx.lineTo(px,py+scale*0.5);
+      ctx.stroke();
+      ctx.strokeStyle=pal.main;ctx.lineWidth=Math.max(2,scale*0.10);
+      ctx.beginPath();ctx.arc(px,py,c.r*scale,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle=pal.bright+(surv.cds[c.id]<=0?'0.95)':'0.35)');
+      ctx.lineWidth=Math.max(1.5,scale*0.05);
+      ctx.beginPath();ctx.arc(px,py,(c.r-0.28)*scale,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle=pal.tick;ctx.lineWidth=Math.max(1.5,scale*0.045);
+      for(var i=0;i<24;i++){
+        var a=i/24*Math.PI*2;
+        ctx.beginPath();
+        ctx.moveTo(px+Math.cos(a)*(c.r-0.45)*scale,py+Math.sin(a)*(c.r-0.45)*scale);
+        ctx.lineTo(px+Math.cos(a)*(c.r+0.18)*scale,py+Math.sin(a)*(c.r+0.18)*scale);
+        ctx.stroke();
+      }
+      if(!reforming){
+        ctx.strokeStyle=pal.bright+'0.9)';
+        ctx.lineWidth=Math.max(3,scale*0.13);ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.arc(px,py,(c.r+0.55)*scale,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,c.life/CAGE_LIFE));
+        ctx.stroke();
+      }
+      if(roundMode==='double'){
+        ctx.font='700 '+Math.max(11,scale*0.44)+'px "Noto Sans TC",sans-serif';
+        ctx.textAlign='center';
+        ctx.fillStyle=pal.bright+'0.95)';
+        ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.lineWidth=3;
+        var lab=c.id===0?'籠一':'籠二';
+        ctx.strokeText(lab,px,py-c.r*scale+scale*0.75);
+        ctx.fillText(lab,px,py-c.r*scale+scale*0.75);
+      }
+      ctx.restore();
+    });
+
+    effects.forEach(function(f){
+      var p=f.t/f.life;
+      if(f.type==='portal'){
+        ctx.save();ctx.globalAlpha=1-p;
+        ctx.strokeStyle=f.color;ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.arc(X(f.x),Y(f.y),(0.35+p*0.85)*scale,0,Math.PI*2);ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    drawHunter(X,Y,scale,now);
+    drawSurv(X,Y,scale,now);
+
+    effects.forEach(function(f){
+      var p=f.t/f.life;
+      if(f.type==='slash'){
+        ctx.save();ctx.globalAlpha=1-p;
+        ctx.fillStyle='rgba(229,72,77,0.35)';
+        ctx.beginPath();
+        ctx.moveTo(X(f.x),Y(f.y));
+        ctx.arc(X(f.x),Y(f.y),ATTACK_RANGE*scale,f.face-1.1,f.face+1.1);
+        ctx.closePath();ctx.fill();
+        ctx.restore();
+      }else if(f.type==='warn'){
+        ctx.save();
+        ctx.font='900 '+Math.max(15,scale*0.62)+'px "Noto Sans TC",sans-serif';
+        ctx.textAlign='center';
+        ctx.fillStyle='#ff7a72';
+        ctx.strokeStyle='rgba(0,0,0,0.65)';ctx.lineWidth=4;
+        var wy=Y(f.y)-p*scale*0.4;
+        ctx.strokeText(f.text,X(f.x),wy);ctx.fillText(f.text,X(f.x),wy);
+        ctx.restore();
+      }else if(f.type==='banner'){
+        ctx.save();ctx.globalAlpha=p<0.15?p/0.15:(p>0.75?(1-p)/0.25:1);
+        ctx.font='900 '+Math.max(17,scale*0.72)+'px "Noto Serif TC",serif';
+        ctx.textAlign='center';
+        ctx.fillStyle='#f0d193';
+        ctx.strokeStyle='rgba(0,0,0,0.7)';ctx.lineWidth=5;
+        ctx.strokeText(f.text,cx,H*0.14);ctx.fillText(f.text,cx,H*0.14);
+        ctx.restore();
+      }
+    });
+
+    if(dismantle.progress>0){
+      ctx.save();
+      ctx.strokeStyle='#d9c8ff';ctx.lineWidth=Math.max(3,scale*0.12);ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.arc(X(surv.x),Y(surv.y),(SURV_R+0.45)*scale,-Math.PI/2,-Math.PI/2+Math.PI*2*(dismantle.progress/DISMANTLE_TIME));
+      ctx.stroke();ctx.restore();
+    }
+
+    if(joy.active){
+      var dpr=Math.min(2,window.devicePixelRatio||1);
+      var jx=joy.ox*dpr,jy=joy.oy*dpr;
+      var d=Math.hypot(joy.dx,joy.dy);
+      var cl=Math.min(d,JOY_MAX);
+      var kx=jx+(d?joy.dx/d*cl:0)*dpr,ky=jy+(d?joy.dy/d*cl:0)*dpr;
+      ctx.save();
+      ctx.strokeStyle='rgba(236,231,218,0.35)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(jx,jy,JOY_MAX*dpr,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='rgba(95,214,181,0.75)';
+      ctx.beginPath();ctx.arc(kx,ky,20*dpr,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawSurv(X,Y,scale,now){
+    var x=X(surv.x),y=Y(surv.y),r=SURV_R*scale;
+    var scd=displayCd(surv,SURV_R);
+    ctx.save();
+    if(scd>0){
+      ctx.strokeStyle='rgba(95,214,181,0.85)';ctx.lineWidth=Math.max(2.5,scale*0.09);ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.arc(x,y,r+scale*0.22,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-scd/SURV_CD));
+      ctx.stroke();
+    }else if(state==='playing'){
+      ctx.strokeStyle='rgba(95,214,181,'+(0.35+0.25*Math.sin(now*0.008))+')';
+      ctx.lineWidth=Math.max(2,scale*0.07);
+      ctx.beginPath();ctx.arc(x,y,r+scale*0.22,0,Math.PI*2);ctx.stroke();
+    }
+    var bob=(Math.hypot(surv.vx,surv.vy)>0.5)?Math.sin(now*0.02)*scale*0.03:0;
+    ctx.fillStyle=surv.flash>0?'#b8ffe9':'#5fd6b5';
+    ctx.beginPath();ctx.arc(x,y+bob,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#14532d';ctx.lineWidth=Math.max(1.5,scale*0.05);ctx.stroke();
+    ctx.fillStyle='#0d3b2e';
+    ctx.beginPath();
+    ctx.arc(x+Math.cos(surv.face)*r*0.55,y+bob+Math.sin(surv.face)*r*0.55,r*0.30,0,Math.PI*2);
+    ctx.fill();
+    ctx.font='700 '+Math.max(11,scale*0.42)+'px "Noto Sans TC",sans-serif';
+    ctx.textAlign='center';ctx.fillStyle='rgba(236,231,218,0.92)';
+    ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.lineWidth=3;
+    ctx.strokeText('求生者（你）',x,y-r-scale*0.42);
+    ctx.fillText('求生者（你）',x,y-r-scale*0.42);
+    ctx.restore();
+  }
+
+  function drawHunter(X,Y,scale,now){
+    var x=X(hunter.x),y=Y(hunter.y),r=HUNTER_R*scale;
+    ctx.save();
+    var windup=hunter.mode==='windup';
+    ctx.fillStyle=windup?'rgba(229,72,77,0.30)':'rgba(229,72,77,0.13)';
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.arc(x,y,ATTACK_RANGE*scale,hunter.face-0.62,hunter.face+0.62);
+    ctx.closePath();ctx.fill();
+    if(windup){
+      ctx.strokeStyle='rgba(255,122,114,0.9)';ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(x,y,ATTACK_RANGE*scale,hunter.face-0.62,hunter.face+0.62);
+      ctx.stroke();
+    }
+    var bob=(Math.hypot(hunter.vx,hunter.vy)>0.5)?Math.sin(now*0.016+2)*scale*0.035:0;
+    ctx.fillStyle=hunter.flash>0?'#ffb3ab':'#c93a3f';
+    ctx.beginPath();ctx.arc(x,y+bob,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#4a0f12';ctx.lineWidth=Math.max(1.5,scale*0.05);ctx.stroke();
+    ctx.strokeStyle='#ece7da';ctx.lineWidth=Math.max(2,scale*0.09);ctx.lineCap='round';
+    [-1,1].forEach(function(s){
+      var a=hunter.face+s*2.25;
+      var hx=x+Math.cos(a)*r*0.92,hy=y+bob+Math.sin(a)*r*0.92;
+      ctx.beginPath();
+      ctx.arc(hx,hy,r*0.42,a+(s>0?2.6:-2.6),a+(s>0?5.6:-5.6),s<0);
+      ctx.stroke();
+    });
+    ctx.fillStyle='#fff3d6';
+    [-0.32,0.32].forEach(function(off){
+      var a=hunter.face+off;
+      ctx.beginPath();
+      ctx.arc(x+Math.cos(a)*r*0.52,y+bob+Math.sin(a)*r*0.52,r*0.13,0,Math.PI*2);
+      ctx.fill();
+    });
+    var hcd=displayCd(hunter,HUNTER_R);
+    if(hcd>0){
+      ctx.strokeStyle='rgba(255,122,114,0.8)';ctx.lineWidth=Math.max(2,scale*0.07);ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.arc(x,y,r+scale*0.2,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-hcd/HUNTER_CD));
+      ctx.stroke();
+    }
+    ctx.font='700 '+Math.max(11,scale*0.42)+'px "Noto Sans TC",sans-serif';
+    ctx.textAlign='center';ctx.fillStyle='rgba(255,205,200,0.95)';
+    ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.lineWidth=3;
+    ctx.strokeText('跛腳羊',x,y-r-scale*0.42);
+    ctx.fillText('跛腳羊',x,y-r-scale*0.42);
+    ctx.restore();
+  }
+
+  function startGame(){
+    reset();
+    state='playing';
+    var stage=document.querySelector('.stage');
+    var sr=stage.getBoundingClientRect();
+    if(sr.top<0||sr.bottom>window.innerHeight){
+      stage.scrollIntoView({block:'center',behavior:'auto'});
+    }
+    document.getElementById('startOverlay').hidden=true;
+    document.getElementById('endOverlay').hidden=true;
+    dismantleBtn.disabled=true;
+    lastTs=performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function endGame(){
+    state='ended';
+    if(best===null||stats.time>best)best=stats.time;
+    updateHud();
+    var t=stats.time;
+    var rating=
+      t<8?'還在熱身——先練看抬手傳送':
+      t<18?'有抓到節奏了，再拖過冷卻看看':
+      t<33?'撐過三個籠子，繞籠感出來了':
+      t<55?'很穩，跛腳羊要開始頭痛了':
+      '繞籠大師，這牽制時間夠隊友修兩台了';
+    document.getElementById('endTime').textContent=t.toFixed(1)+' 秒';
+    document.getElementById('endRating').textContent=rating;
+    document.getElementById('endDetail').textContent=
+      (roundMode==='double'?'雙籠':'單籠')+'模式・'+DIFF[diffKey].label+'難度・半徑 '+cageR+' 米｜撐過 '+stats.cages+(roundMode==='double'?' 輪雙籠':' 個籠子')+'、躲掉 '+stats.dodges+' 刀、傳送 '+stats.teleports+' 次'+
+      (best!==null?'｜最佳 '+best.toFixed(1)+' 秒':'');
+    document.getElementById('endOverlay').hidden=false;
+    dismantleBtn.disabled=true;
+    holdOff();
+  }
+
+  function loop(ts){
+    if(state!=='playing'){draw(ts);return;}
+    var dt=Math.min(0.05,(ts-lastTs)/1000);
+    lastTs=ts;
+    update(dt);
+    draw(ts);
+    if(state==='playing')requestAnimationFrame(loop);
+  }
+
+  document.getElementById('startBtn').addEventListener('click',startGame);
+  document.getElementById('retryBtn').addEventListener('click',startGame);
+
+  reset();
+  resize();
+  draw(0);
+  setTimeout(function(){resize();if(state!=='playing')draw(0);},350);
+})();
+</script>
+</body>
+</html>
